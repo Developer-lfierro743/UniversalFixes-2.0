@@ -1,0 +1,38 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="universalfixes"
+version="${version}"
+displayName="UniversalFixes 2.0"
+authors="Developer-lfierro743"
+description='''Cross-mod compatibility and crash patches for the modpack. Currently: Tinkers' Construct fake_storage_block JEI casting display fix ("Casts cannot be empty").'''
+
+[[dependencies.universalfixes]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.universalfixes]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.21)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.universalfixes]]
+    modId="tconstruct"
+    mandatory=false
+    versionRange="[3.12.1.231,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies.universalfixes]]
+    modId="mantle"
+    mandatory=false
+    versionRange="[1.11.128,)"
+    ordering="AFTER"
+    side="BOTH"

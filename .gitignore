@@ -1,0 +1,21 @@
+# gradle
+.gradle/
+build/
+
+# ide
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+bin/
+
+# moddev artifacts
+.moddev/
+run/
+runs/
+
+# misc
+*.log
+.DS_Store

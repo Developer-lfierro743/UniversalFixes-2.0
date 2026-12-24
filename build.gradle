@@ -1,0 +1,124 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev.legacyforge' version '2.0.141'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+legacyForge {
+    enable {
+        neoForgeVersion = project.neo_version
+    }
+
+    accessTransformers.from("src/main/resources/META-INF/accesstransformer.cfg")
+
+    runs {
+        client {
+            client()
+            jvmArguments.add('-ea')
+        }
+    }
+}
+
+repositories {
+    maven {
+        name = "Modrinth"
+        url = "https://api.modrinth.com/maven"
+        content { includeGroup "maven.modrinth" }
+    }
+}
+
+dependencies {
+    // compat targets - mixins are conditional (required=false), mod works standalone
+    compileOnly "maven.modrinth:tinkers-construct:${project.tconstruct_version}"
+    compileOnly "maven.modrinth:mantle:${project.mantle_version}"
+
+    annotationProcessor "org.spongepowered:mixin:0.8.5:processor"
+}
+
+processResources {
+    inputs.property "version", project.version
+
+    filesMatching("META-INF/mods.toml") {
+        expand "version": project.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 17
+    it.options.compilerArgs += [
+            "-AoutRefMapFile=${layout.buildDirectory.file("tmp/compileJava/compileJava-refmap.json").get().asFile}",
+            "-AoutMixinConfig=universalfixes.mixins.json",
+            "-AreobfSrgFile=${layout.buildDirectory.file("moddev/artifacts/namedToIntermediate.srg").get().asFile}",
+            "-AdefaultObfuscationEnv=searge"
+    ]
+}
+
+tasks.register('generateNamedToIntermediateSrg') {
+    dependsOn tasks.named('createMinecraftArtifacts')
+
+    def input = layout.buildDirectory.file("moddev/artifacts/namedToIntermediate.tsrg")
+    def output = layout.buildDirectory.file("moddev/artifacts/namedToIntermediate.srg")
+
+    inputs.file(input)
+    outputs.file(output)
+
+    doLast {
+        def inFile = input.get().asFile
+        def outFile = output.get().asFile
+        outFile.parentFile.mkdirs()
+
+        def currentClass = null
+        outFile.withWriter('UTF-8') { writer ->
+            inFile.eachLine { line ->
+                if (!line.trim()) return
+
+                if (!line.startsWith('\t')) {
+                    def parts = line.trim().split('\\s+')
+                    if (parts.length >= 2) {
+                        currentClass = [from: parts[0], to: parts[1]]
+                        writer.writeLine("CL: ${currentClass.from} ${currentClass.to}")
+                    }
+                } else if (currentClass != null) {
+                    def parts = line.trim().split('\\s+')
+                    if (parts.length == 2) {
+                        writer.writeLine("FD: ${currentClass.from}/${parts[0]} ${currentClass.to}/${parts[1]}")
+                    } else if (parts.length >= 3) {
+                        writer.writeLine("MD: ${currentClass.from}/${parts[0]} ${parts[1]} ${currentClass.to}/${parts[2]} ${parts[1]}")
+                    }
+                }
+            }
+        }
+    }
+}
+
+tasks.named('compileJava') {
+    dependsOn tasks.named('generateNamedToIntermediateSrg')
+}
+
+java {
+    withSourcesJar()
+}
+
+jar {
+    dependsOn tasks.named('compileJava')
+
+    from(layout.buildDirectory.file("tmp/compileJava/compileJava-refmap.json")) {
+        rename { "universalfixes.refmap.json" }
+    }
+
+    manifest {
+        attributes 'MixinConfigs': 'universalfixes.mixins.json'
+    }
+
+    from("LICENSE") {
+        rename { "${it}_${project.base.archivesName.get()}"}
+    }
+}
