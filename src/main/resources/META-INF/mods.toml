@@ -7,7 +7,7 @@ modId="universalfixes"
 version="${version}"
 displayName="UniversalFixes 2.0"
 authors="Developer-lfierro743"
-description='''Cross-mod compatibility and crash patches for the modpack. Currently: Tinkers' Construct fake_storage_block JEI casting display fix ("Casts cannot be empty").'''
+description='''A collection of surgical, behavior-safe mixin patches fixing known bugs in popular mods. Currently: Tinkers' Construct "Casts cannot be empty" JEI error spam (fake_storage_block_casting). If your log shows it, this mod fixes it.'''
 
 [[dependencies.universalfixes]]
     modId="forge"

@@ -64,8 +64,12 @@ jobs:
             --prerelease \
             --notes "Automated build from commit ${GITHUB_SHA::7}.
 
-          Fixes included:
-          - Tinkers' Construct 3.12.1.231: \`fake_storage_block_casting\` JEI display crash (\"Casts cannot be empty\") - the recipe is now skipped from JEI instead of throwing.
+          UniversalFixes 2.0 ships surgical, behavior-safe mixin patches for known modpack bugs. Every patch is conditional: missing or changed target mod = log warning, never a crash.
 
-          Install: drop the \`-sources\`-less jar into your \`mods/\` folder. Optional dependency of Tinkers' Construct + Mantle; safe to keep installed without them." \
+          Fixes included:
+          - Tinkers' Construct 1.20.1 (incl. 3.12.1.231): \`fake_storage_block_casting\` JEI display error (\"Casts cannot be empty\", logged by Mantle every launch) - the broken recipe is now skipped from JEI instead of throwing.
+
+          Install: drop the production jar (not \`-sources\`) into your \`mods/\` folder. Tinkers' Construct + Mantle are optional; safe to keep installed without them.
+
+          Found a bug this should fix? Open a fix request: https://github.com/${GITHUB_REPOSITORY}/issues/new?template=fix-request.yml" \
             build/libs/*.jar build/libs/SHA256SUMS.txt

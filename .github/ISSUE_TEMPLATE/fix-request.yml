@@ -1,0 +1,38 @@
+name: Fix request
+description: Report an upstream mod bug that UniversalFixes should patch
+title: "[Fix request] <mod name> <version>: <one-line error summary>"
+labels: ["fix-request"]
+body:
+  - type: input
+    id: mod
+    attributes:
+      label: Mod + exact version
+      placeholder: e.g. Tinkers' Construct 3.12.1.231 (Mantle 1.11.128)
+    validations:
+      required: true
+  - type: textarea
+    id: error
+    attributes:
+      label: Exact error / log excerpt
+      description: Paste the error line plus ~20 lines of log around it. Do NOT paste your whole log.
+      placeholder: |
+        [Render thread/ERROR] [Mantle/]: Failed to fetch JEI recipes ...
+        java.lang.IllegalStateException: ...
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: When does it happen?
+      description: Startup / JEI load / in-game / on a specific action? Does the game crash or is it log spam only?
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirmation
+    attributes:
+      label: Confirmation
+      options:
+        - label: The error happens on a fresh launch of the modpack
+          required: true
+        - label: I am on NeoForge 1.20.1
+          required: true
