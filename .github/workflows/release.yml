@@ -38,6 +38,7 @@ jobs:
           unzip -p "$jar" META-INF/mods.toml | grep -q 'modId="universalfixes"'
           unzip -p "$jar" META-INF/mods.toml | grep -q "$mod_version"
           unzip -p "$jar" universalfixes.mixins.json | grep -q 'MaterialCastingRecipeMixin'
+          unzip -p "$jar" pack.mcmeta | grep -q 'pack_format'
           unzip -l "$jar" | grep -q "universalfixes.refmap.json"
           unzip -l "$jar" | grep -q "MaterialCastingRecipeMixin.class"
           echo "OK"
